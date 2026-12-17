@@ -1,826 +1,1150 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" class="dark">
+<html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <!-- iOS Safari PWA 最佳化 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="自律 RPG" />
-  <title>自律 RPG — 每日底線追蹤</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
-            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
-          },
-          colors: {
-            obsidian: '#121214',
-            card: '#18181B',
-            cardHover: '#202024',
-            ember: {
-              400: '#FB923C',
-              500: '#F97316',
-              600: '#EA580C'
-            }
-          }
-        }
-      }
-    }
-  </script>
+  <meta name="theme-color" content="#0f0f11" />
+  <title>自律 RPG</title>
   <style>
-    body {
-      background-color: #121214;
-      color: #F4F4F5;
+    :root {
+      --bg: #0f0f11;
+      --card: #18181b;
+      --card-2: #222226;
+      --border: #2b2b30;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --accent: #f97316;
+      --accent-soft: rgba(249, 115, 22, 0.16);
+      --accent-glow: rgba(249, 115, 22, 0.35);
+      --danger: #ef4444;
+      --success: #22c55e;
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
-      overscroll-behavior-y: none;
+      margin: 0;
+      padding: 0;
     }
-    .glow-ember {
-      box-shadow: 0 0 24px -6px rgba(249, 115, 22, 0.35);
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 32px);
+      line-height: 1.45;
     }
-    .glow-active {
-      box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.5), 0 0 20px -4px rgba(249, 115, 22, 0.35);
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
-    .glow-success {
-      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.35), 0 0 18px -6px rgba(34, 197, 94, 0.25);
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
     }
-    .glow-danger {
-      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.8), 0 0 28px -2px rgba(239, 68, 68, 0.45);
+
+    /* Header */
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
     }
-    @keyframes pulse-border {
-      0%, 100% { border-color: rgba(239, 68, 68, 0.9); }
-      50% { border-color: rgba(249, 115, 22, 0.4); }
+
+    .level-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
-    .animate-danger-pulse {
-      animation: pulse-border 1.2s ease-in-out infinite;
+
+    .level-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #fb923c, #ea580c);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+      color: #fff;
+      box-shadow: 0 4px 14px var(--accent-glow);
+      flex-shrink: 0;
     }
-    @keyframes float-up {
-      0% { opacity: 0; transform: translate(-50%, 12px) scale(0.95); }
-      15% { opacity: 1; transform: translate(-50%, 0) scale(1); }
-      85% { opacity: 1; transform: translate(-50%, 0) scale(1); }
-      100% { opacity: 0; transform: translate(-50%, -10px) scale(0.95); }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
-    .toast-anim {
-      animation: float-up 2.8s ease forwards;
+
+    .app-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
     }
-    /* Hide scrollbar for clean mobile look */
-    ::-webkit-scrollbar { width: 4px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #27272A; border-radius: 999px; }
+
+    .rank-pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: #fb923c;
+      background: var(--accent-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .date-text {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .streak-pill {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* XP Bar */
+    .xp-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      margin-bottom: 7px;
+      color: var(--muted);
+    }
+
+    .xp-labels .xp-num {
+      color: #fb923c;
+      font-weight: 700;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--card-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ea580c, #fb923c);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+      width: 0%;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .summary-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+
+    .summary-value {
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .summary-value span {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .dots-wrap {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+      justify-content: flex-end;
+    }
+
+    .day-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--card-2);
+      border: 1.5px solid #3f3f46;
+    }
+
+    .day-dot.partial {
+      background: rgba(249, 115, 22, 0.45);
+      border-color: var(--accent);
+    }
+
+    .day-dot.full {
+      background: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 0 8px var(--accent-glow);
+    }
+
+    .day-dot.today {
+      outline: 2px solid #71717a;
+      outline-offset: 2px;
+    }
+
+    /* Task Cards */
+    .task-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .task-left {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .task-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--card-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .task-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .task-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .task-count {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--accent);
+      white-space: nowrap;
+      padding-top: 2px;
+    }
+
+    .check-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--card-2);
+      color: #52525b;
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .check-btn.done {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 14px var(--accent-glow);
+    }
+
+    .check-btn:active {
+      transform: scale(0.93);
+    }
+
+    /* Study Blocks */
+    .blocks-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 16px 0 12px;
+    }
+
+    .block-btn {
+      border: 1.5px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 4px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .block-btn .b-title {
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .block-btn .b-time {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .block-btn.done {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #fdba74;
+    }
+
+    .block-btn.done .b-time {
+      color: #fb923c;
+    }
+
+    /* Timer Box */
+    .timer-box {
+      background: #131316;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .timer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .timer-label {
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .timer-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    .timer-dot.running {
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .pill-action {
+      font-size: 12px;
+      font-weight: 700;
+      color: #fb923c;
+      background: var(--accent-soft);
+      border: none;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .timer-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .timer-display {
+      font-size: 32px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 1px;
+    }
+
+    .timer-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.95);
+    }
+
+    .btn-primary.pause {
+      background: #3f3f46;
+    }
+
+    .note-input {
+      width: 100%;
+      margin-top: 12px;
+      background: #131316;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .note-input:focus {
+      border-color: var(--accent);
+    }
+
+    /* Backup Card */
+    .backup-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .backup-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .backup-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.96);
+    }
+
+    /* Toast & Modal */
+    .toast {
+      position: fixed;
+      top: calc(env(safe-area-inset-top) + 14px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: #27272a;
+      border: 1px solid var(--accent);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 90;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--card);
+      border: 1.5px solid var(--danger);
+      border-radius: 22px;
+      padding: 24px;
+      max-width: 340px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .modal-icon {
+      font-size: 40px;
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: #fca5a5;
+      margin-bottom: 8px;
+    }
+
+    .modal-desc {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
   </style>
 </head>
-<body class="min-h-screen flex justify-center bg-obsidian text-zinc-100 antialiased selection:bg-ember-500/30 selection:text-ember-200">
+<body>
+  <div id="toast" class="toast"></div>
 
-  <!-- Main Mobile-First Container -->
-  <div class="w-full max-w-md px-4 pt-6 pb-16 flex flex-col gap-5">
-
-    <!-- 1. Top Status Bar & Gamification Header -->
-    <header class="bg-card border border-zinc-800/80 rounded-3xl p-5 shadow-xl relative overflow-hidden">
-      <!-- Subtle top warm glow -->
-      <div class="absolute -top-12 -right-12 w-36 h-36 bg-ember-500/10 rounded-full blur-3xl pointer-events-none"></div>
-
-      <div class="flex items-center justify-between mb-4">
-        <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-ember-400 to-ember-600 flex items-center justify-center font-black text-obsidian text-lg shadow-lg glow-ember">
-            <span id="ui-level">1</span>
-          </div>
+  <div class="container">
+    <!-- Header -->
+    <div class="card">
+      <div class="header-top">
+        <div class="level-wrap">
+          <div id="levelBadge" class="level-badge">1</div>
           <div>
-            <div class="flex items-center gap-2">
-              <h1 class="font-bold text-base tracking-tight text-white">自律 RPG</h1>
-              <span id="ui-title-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-ember-500/15 text-ember-400 border border-ember-500/20">初心者</span>
+            <div class="title-row">
+              <div class="app-title">自律 RPG</div>
+              <div id="rankPill" class="rank-pill">初心者</div>
             </div>
-            <p id="ui-date" class="text-xs text-zinc-400 mt-0.5">載入中...</p>
+            <div id="dateText" class="date-text"></div>
           </div>
         </div>
-
-        <div class="flex items-center gap-2">
-          <!-- Streak Counter -->
-          <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-zinc-900/90 border border-zinc-800" title="連續達標天數">
-            <span class="text-sm">🔥</span>
-            <span id="ui-streak" class="font-bold text-sm text-ember-400">0</span>
-            <span class="text-[11px] text-zinc-400">天</span>
-          </div>
-          <!-- Reset Today Button -->
-          <button onclick="openResetModal()" class="p-2 rounded-xl bg-zinc-900/80 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200 border border-zinc-800 transition" title="重置今日任務">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-            </svg>
-          </button>
+        <div class="header-actions">
+          <div id="streakPill" class="streak-pill">🔥 0 天</div>
+          <button id="resetTodayBtn" class="icon-btn" title="重置今日紀錄">↺</button>
         </div>
       </div>
 
-      <!-- XP Bar -->
-      <div class="mb-4">
-        <div class="flex items-center justify-between text-xs mb-1.5">
-          <span class="text-zinc-400 font-medium">等級經驗值 <span id="ui-total-xp" class="text-zinc-300 font-semibold">(總計 0 XP)</span></span>
-          <span class="font-mono text-ember-400 font-semibold"><span id="ui-xp-current">0</span> / <span id="ui-xp-next">200</span> XP</span>
-        </div>
-        <div class="w-full h-2.5 bg-zinc-900 rounded-full overflow-hidden border border-zinc-800/80">
-          <div id="ui-xp-bar" class="h-full bg-gradient-to-r from-ember-600 via-ember-500 to-amber-400 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
-        </div>
+      <div class="xp-labels">
+        <span id="totalXpLabel">等級經驗值（總計 0 XP）</span>
+        <span id="levelXpLabel" class="xp-num">0 / 200 XP</span>
+      </div>
+      <div class="progress-track">
+        <div id="xpFill" class="progress-fill"></div>
       </div>
 
-      <!-- Daily Completion & 7-day History Compact Row -->
-      <div class="pt-3.5 border-t border-zinc-800/80 flex items-center justify-between gap-3">
+      <div class="summary-row">
         <div>
-          <span class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold block mb-1">今日底線進度</span>
-          <div class="flex items-baseline gap-1.5">
-            <span id="ui-daily-count" class="text-lg font-extrabold text-white">0</span>
-            <span class="text-xs text-zinc-500 font-medium">/ 3 核心任務</span>
+          <div class="summary-label">今日底線進度</div>
+          <div id="coreProgress" class="summary-value">0 <span>/ 5 核心任務</span></div>
+        </div>
+        <div>
+          <div class="summary-label" style="text-align:right;">最近 7 天紀律</div>
+          <div id="historyDots" class="dots-wrap"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1. Study -->
+    <div class="card">
+      <div class="task-head">
+        <div class="task-left">
+          <div class="task-icon">📚</div>
+          <div>
+            <div class="task-title">認真讀書</div>
+            <div class="task-sub">4 個 50 分鐘區塊・每塊 +25 XP（全滿 +40）</div>
           </div>
         </div>
-        <div class="flex flex-col items-end">
-          <span class="text-[11px] text-zinc-500 font-medium mb-1.5">最近 7 天紀律</span>
-          <div id="ui-history-dots" class="flex items-center gap-1.5">
-            <!-- JS 動態產生 7 個圓點 -->
+        <div id="studyCount" class="task-count">0/4</div>
+      </div>
+
+      <div id="studyBlocks" class="blocks-grid"></div>
+
+      <div class="timer-box">
+        <div class="timer-top">
+          <div class="timer-label">
+            <span id="studyDot" class="timer-dot"></span>
+            50 分鐘專注計時器
+          </div>
+          <button id="quickCompleteStudy" class="pill-action">+ 完成一個區塊</button>
+        </div>
+        <div class="timer-bottom">
+          <div id="studyTimerDisplay" class="timer-display">50:00</div>
+          <div class="timer-controls">
+            <button id="studyToggleBtn" class="btn-primary">開始</button>
+            <button id="studyResetBtn" class="icon-btn" title="重置計時">↺</button>
           </div>
         </div>
       </div>
-    </header>
+    </div>
 
-    <!-- 2. Core Daily Baseline Habits -->
-    <main class="flex flex-col gap-4">
-
-      <!-- Habit 1: 認真讀書（4 個 50 分鐘區塊） -->
-      <section id="card-study" class="bg-card border border-zinc-800/80 rounded-3xl p-5 transition-all duration-300">
-        <div class="flex items-start justify-between gap-3 mb-4">
-          <div class="flex items-start gap-3">
-            <div class="w-10 h-10 rounded-2xl bg-ember-500/15 text-ember-400 flex items-center justify-center text-lg shrink-0 border border-ember-500/20">
-              📚
-            </div>
-            <div>
-              <h2 class="font-bold text-base text-white flex items-center gap-2">
-                認真讀書
-                <span id="badge-study-done" class="hidden text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">已達標</span>
-              </h2>
-              <p class="text-xs text-zinc-400 mt-0.5">4 個 50 分鐘區塊 • 每塊 +25 XP（全滿 +40）</p>
-            </div>
-          </div>
-          <div class="text-right shrink-0">
-            <span id="ui-study-progress" class="font-mono font-bold text-sm text-ember-400">0/4</span>
+    <!-- 2. Sleep -->
+    <div class="card">
+      <div class="task-head">
+        <div class="task-left">
+          <div class="task-icon">🌙</div>
+          <div>
+            <div class="task-title">睡滿 7.5 小時</div>
+            <div class="task-sub">充足睡眠維持判斷力與專注・+50 XP</div>
           </div>
         </div>
+        <button id="sleepCheck" class="check-btn">✓</button>
+      </div>
+      <input id="sleepNote" class="note-input" type="text" placeholder="備忘錄（例：00:00 睡 ~ 07:30 起床）" />
+    </div>
 
-        <!-- 4 Clickable Block Slots -->
-        <div class="grid grid-cols-4 gap-2 mb-4" id="ui-study-blocks">
-          <!-- JS generates 4 buttons -->
-        </div>
-
-        <!-- Built-in 50-minute Focus Timer -->
-        <div class="bg-obsidian/80 border border-zinc-800/90 rounded-2xl p-4">
-          <div class="flex items-center justify-between mb-3">
-            <span class="text-xs font-medium text-zinc-400 flex items-center gap-1.5">
-              <span id="study-status-dot" class="w-2 h-2 rounded-full bg-zinc-600"></span>
-              50 分鐘專注計時器
-            </span>
-            <button onclick="quickCompleteStudyBlock()" class="text-[11px] font-semibold text-ember-400 hover:text-ember-300 bg-ember-500/10 hover:bg-ember-500/20 px-2.5 py-1 rounded-lg transition">
-              + 完成一個區塊
-            </button>
-          </div>
-
-          <div class="flex items-center justify-between gap-3">
-            <div id="ui-study-timer" class="font-mono text-3xl font-extrabold tracking-tight text-white">50:00</div>
-            <div class="flex items-center gap-2">
-              <button id="btn-study-toggle" onclick="toggleStudyTimer()" class="px-4 py-2 rounded-xl font-bold text-xs bg-ember-500 hover:bg-ember-400 text-obsidian transition active:scale-95">
-                開始
-              </button>
-              <button onclick="resetStudyTimer()" class="p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition active:scale-95" title="重置計時">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                </svg>
-              </button>
-            </div>
+    <!-- 3. Stock -->
+    <div class="card">
+      <div class="task-head">
+        <div class="task-left">
+          <div class="task-icon">📈</div>
+          <div>
+            <div class="task-title">股票操作 ≤ 20 分鐘</div>
+            <div class="task-sub">嚴守時間上限，時間到立刻關掉看盤・+50 XP</div>
           </div>
         </div>
-      </section>
+        <button id="stockCheck" class="check-btn">✓</button>
+      </div>
 
-      <!-- Habit 2: 睡滿 7.5 小時 -->
-      <section id="card-sleep" class="bg-card border border-zinc-800/80 rounded-3xl p-5 transition-all duration-300">
-        <div class="flex items-center justify-between gap-3">
-          <div class="flex items-center gap-3 flex-1 min-w-0">
-            <div class="w-10 h-10 rounded-2xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center text-lg shrink-0 border border-indigo-500/20">
-              🌙
-            </div>
-            <div class="min-w-0">
-              <h2 class="font-bold text-base text-white flex items-center gap-2">
-                睡滿 7.5 小時
-                <span id="badge-sleep-done" class="hidden text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">已達標</span>
-              </h2>
-              <p class="text-xs text-zinc-400 mt-0.5">充足睡眠維持判斷力與專注 • +50 XP</p>
-            </div>
-          </div>
-
-          <button id="btn-sleep-toggle" onclick="toggleSleepHabit()" class="shrink-0 w-12 h-12 rounded-2xl border-2 border-zinc-700 bg-zinc-900/80 hover:border-ember-500/60 flex items-center justify-center transition-all active:scale-90">
-            <svg id="icon-sleep-check" class="w-6 h-6 text-zinc-600 transition-colors" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-            </svg>
-          </button>
-        </div>
-
-        <!-- Optional Memo Input -->
-        <div class="mt-3 pt-3 border-t border-zinc-800/70">
-          <input id="input-sleep-memo" type="text" onchange="saveSleepMemo(this.value)" placeholder="備忘錄（例：00:00 睡 ~ 07:30 起床）" class="w-full bg-obsidian/70 border border-zinc-800/90 rounded-xl px-3 py-2 text-xs text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-ember-500/60 transition" />
-        </div>
-      </section>
-
-      <!-- Habit 3: 股票只操作 20 分鐘（嚴守紀律上限） -->
-      <section id="card-stock" class="bg-card border border-zinc-800/80 rounded-3xl p-5 transition-all duration-300">
-        <div class="flex items-start justify-between gap-3 mb-4">
-          <div class="flex items-start gap-3">
-            <div class="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-400 flex items-center justify-center text-lg shrink-0 border border-amber-500/20">
-              📈
-            </div>
-            <div>
-              <h2 class="font-bold text-base text-white flex items-center gap-2">
-                股票只操作 20 分鐘
-                <span id="badge-stock-done" class="hidden text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">已守住</span>
-              </h2>
-              <p class="text-xs text-zinc-400 mt-0.5">嚴守時間上限，時間到立刻關掉 • +50 XP</p>
-            </div>
+      <div class="timer-box" style="margin-top:14px;">
+        <div class="timer-top">
+          <div class="timer-label">
+            <span id="stockDot" class="timer-dot"></span>
+            20 分鐘看盤上限
           </div>
         </div>
-
-        <!-- Time-Up Bold Alert Banner (Hidden by default) -->
-        <div id="alert-stock-over" class="hidden mb-4 p-3.5 rounded-2xl bg-red-500/15 border border-red-500/50 text-red-300 text-xs font-bold flex items-center gap-2.5 animate-pulse">
-          <span class="text-lg">🚨</span>
-          <span>時間到！立刻關掉看盤軟體，守住紀律。</span>
-        </div>
-
-        <!-- Built-in 20-minute Stock Cap Timer -->
-        <div class="bg-obsidian/80 border border-zinc-800/90 rounded-2xl p-4 mb-3">
-          <div class="flex items-center justify-between mb-2.5">
-            <span class="text-xs font-medium text-zinc-400 flex items-center gap-1.5">
-              <span id="stock-status-dot" class="w-2 h-2 rounded-full bg-zinc-600"></span>
-              20 分鐘收盤倒數計時器
-            </span>
-          </div>
-
-          <div class="flex items-center justify-between gap-3">
-            <div id="ui-stock-timer" class="font-mono text-3xl font-extrabold tracking-tight text-white">20:00</div>
-            <div class="flex items-center gap-2">
-              <button id="btn-stock-toggle" onclick="toggleStockTimer()" class="px-4 py-2 rounded-xl font-bold text-xs bg-amber-500 hover:bg-amber-400 text-obsidian transition active:scale-95">
-                開始看盤
-              </button>
-              <button onclick="resetStockTimer()" class="p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 transition active:scale-95" title="重置計時">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                </svg>
-              </button>
-            </div>
+        <div class="timer-bottom">
+          <div id="stockTimerDisplay" class="timer-display">20:00</div>
+          <div class="timer-controls">
+            <button id="stockToggleBtn" class="btn-primary">開始</button>
+            <button id="stockResetBtn" class="icon-btn" title="重置計時">↺</button>
           </div>
         </div>
+      </div>
+    </div>
 
-        <button id="btn-stock-done" onclick="toggleStockHabit()" class="w-full py-3 rounded-2xl font-bold text-sm border border-zinc-700 bg-zinc-900/90 hover:bg-zinc-800 text-zinc-200 transition-all active:scale-[0.98] flex items-center justify-center gap-2">
-          <span>今天收手・達標 (+50 XP)</span>
-        </button>
-      </section>
+    <!-- 4. Social Media -->
+    <div class="card">
+      <div class="task-head">
+        <div class="task-left">
+          <div class="task-icon">📱</div>
+          <div>
+            <div class="task-title">社群媒體 ≤ 1 小時</div>
+            <div class="task-sub">IG、X、Dcard 合計不超過 60 分鐘・+40 XP</div>
+          </div>
+        </div>
+        <button id="socialCheck" class="check-btn">✓</button>
+      </div>
+      <input id="socialNote" class="note-input" type="text" placeholder="備忘錄（例：今天螢幕使用時間 42 分鐘）" />
+    </div>
 
-    </main>
+    <!-- 5. Netflix -->
+    <div class="card">
+      <div class="task-head">
+        <div class="task-left">
+          <div class="task-icon">🎬</div>
+          <div>
+            <div class="task-title">Netflix ≤ 1 小時</div>
+            <div class="task-sub">每天最多 1 集長劇或半部電影・+40 XP</div>
+          </div>
+        </div>
+        <button id="netflixCheck" class="check-btn">✓</button>
+      </div>
+      <input id="netflixNote" class="note-input" type="text" placeholder="備忘錄（例：看 1 集 50 分鐘）" />
+    </div>
 
-    <!-- Footer Tip -->
-    <footer class="text-center text-[11px] text-zinc-500 mt-2 px-2 leading-relaxed">
-      資料自動儲存於本機瀏覽器。在 iPhone Safari 點擊「分享 → 加入主畫面」即可像原生 App 一樣使用。
-    </footer>
-  </div>
-
-  <!-- Toast Notification Container -->
-  <div id="toast-container" class="fixed top-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-full max-w-sm px-4"></div>
-
-  <!-- Custom Reset Confirmation Modal (No native confirm/alert) -->
-  <div id="modal-reset" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-    <div class="bg-card border border-zinc-800 rounded-3xl p-6 w-full max-w-xs shadow-2xl">
-      <h3 class="text-lg font-bold text-white mb-2">重置今日任務？</h3>
-      <p class="text-xs text-zinc-400 leading-relaxed mb-5">
-        這會清空今天的讀書區塊、睡眠與股票打卡狀態，並重置計時器（不會刪除你的總等級、總 XP 與歷史紀錄）。
-      </p>
-      <div class="flex gap-2.5">
-        <button onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold transition">
-          取消
-        </button>
-        <button onclick="confirmResetToday()" class="flex-1 py-2.5 rounded-xl bg-red-500 hover:bg-red-400 text-white text-xs font-bold transition">
-          確定重置
-        </button>
+    <!-- Backup -->
+    <div class="card">
+      <div class="backup-title">資料備份與還原</div>
+      <div class="backup-sub">紀錄存在本機瀏覽器中，定期匯出避免清除 Safari 資料時遺失。</div>
+      <div class="backup-btns">
+        <button id="exportBtn" class="btn-secondary">⬇️ 匯出 JSON 備份</button>
+        <label for="importFile" class="btn-secondary">⬆️ 匯入備份檔</label>
+        <input id="importFile" type="file" accept=".json,application/json" style="display:none;" />
       </div>
     </div>
   </div>
 
-  <script>
-    // ==============================
-    // 1. Constants & Initial State
-    // ==============================
-    const STORAGE_KEY = 'discipline_rpg_v1_state';
-    const STUDY_DURATION_SEC = 50 * 60; // 50 minutes
-    const STOCK_DURATION_SEC = 20 * 60; // 20 minutes
-    const XP_PER_LEVEL = 200;
+  <!-- Stock Alert Modal -->
+  <div id="stockModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-icon">🚨</div>
+      <div class="modal-title">時間到！立刻停止看盤</div>
+      <div class="modal-desc">20 分鐘上限已經到了，現在馬上把券商與看盤軟體關掉，守住今天的紀律。</div>
+      <button id="closeStockModal" class="btn-primary" style="width:100%;">我關掉了，守住紀律</button>
+    </div>
+  </div>
 
-    function getTodayStr() {
+  <script>
+    const STORAGE_KEY = "discipline_rpg_v2";
+    const XP_PER_LEVEL = 200;
+    const STUDY_DURATION = 50 * 60;
+    const STOCK_DURATION = 20 * 60;
+
+    function getTodayKey() {
       const now = new Date();
       const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
       return `${y}-${m}-${d}`;
     }
 
-    function getTitleByLevel(level) {
-      if (level >= 15) return '自律大師';
-      if (level >= 10) return '鐵血執行者';
-      if (level >= 7) return '專注獵人';
-      if (level >= 4) return '紀律學徒';
-      return '初心者';
+    function formatDateTW() {
+      const now = new Date();
+      const days = ["週日", "週一", "週二", "週三", "週四", "週五", "週六"];
+      return `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日（${days[now.getDay()]}）`;
     }
 
-    const defaultState = {
-      totalXp: 0,
-      streak: 0,
-      lastAllDoneDate: null,
-      currentDate: getTodayStr(),
-      today: {
-        studyBlocks: [false, false, false, false], // 4 blocks of 50m
-        studyBonusGiven: false,
-        sleepDone: false,
-        sleepMemo: '',
-        stockDone: false,
-        allDoneBonusGiven: false
-      },
-      // history map: { "YYYY-MM-DD": true/false }
-      history: {}
-    };
+    function defaultDayData() {
+      return {
+        studyBlocks: [false, false, false, false],
+        sleep: false,
+        sleepNote: "",
+        stock: false,
+        social: false,
+        socialNote: "",
+        netflix: false,
+        netflixNote: ""
+      };
+    }
 
-    let state = loadState();
-
-    // Runtime timer states (not strictly needed to persist mid-second, clean UX)
-    let studySecondsLeft = STUDY_DURATION_SEC;
-    let studyInterval = null;
-    let studyRunning = false;
-
-    let stockSecondsLeft = STOCK_DURATION_SEC;
-    let stockInterval = null;
-    let stockRunning = false;
-    let stockTimeUp = false;
-
-    // ==============================
-    // 2. Storage & Date Rollover
-    // ==============================
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return JSON.parse(JSON.stringify(defaultState));
-        const parsed = JSON.parse(raw);
-        // Merge safely
-        const merged = {
-          ...JSON.parse(JSON.stringify(defaultState)),
-          ...parsed,
-          today: {
-            ...defaultState.today,
-            ...(parsed.today || {})
-          },
-          history: parsed.history || {}
-        };
-
-        // Check if calendar day changed
-        const todayStr = getTodayStr();
-        if (merged.currentDate !== todayStr) {
-          // Reset daily checkboxes while preserving XP, streak, history
-          merged.currentDate = todayStr;
-          merged.today = { ...defaultState.today };
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!parsed.days) parsed.days = {};
+          return parsed;
         }
-        return merged;
-      } catch (e) {
-        console.error('Failed to load state:', e);
-        return JSON.parse(JSON.stringify(defaultState));
-      }
+      } catch (e) {}
+      return { days: {} };
+    }
+
+    let state = loadState();
+    const todayKey = getTodayKey();
+
+    function getDay(key) {
+      const d = state.days[key] || {};
+      return {
+        ...defaultDayData(),
+        ...d,
+        studyBlocks: Array.isArray(d.studyBlocks) && d.studyBlocks.length === 4 ? d.studyBlocks : [false, false, false, false]
+      };
     }
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.error('Failed to save state:', e);
-      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    // ==============================
-    // 3. Web Audio API Chime
-    // ==============================
-    function playChime(type = 'success') {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const now = ctx.currentTime;
+    function calcDayXP(d) {
+      const doneBlocks = d.studyBlocks.filter(Boolean).length;
+      let xp = doneBlocks * 25;
+      if (doneBlocks === 4) xp += 40;
+      if (d.sleep) xp += 50;
+      if (d.stock) xp += 50;
+      if (d.social) xp += 40;
+      if (d.netflix) xp += 40;
+      return xp;
+    }
 
-        const notes = type === 'danger' ? [523.25, 392.0, 523.25] : [523.25, 659.25, 783.99];
-        notes.forEach((freq, idx) => {
+    function calcCoreDone(d) {
+      let count = 0;
+      if (d.studyBlocks.filter(Boolean).length === 4) count++;
+      if (d.sleep) count++;
+      if (d.stock) count++;
+      if (d.social) count++;
+      if (d.netflix) count++;
+      return count;
+    }
+
+    function calcTotalXP() {
+      return Object.keys(state.days).reduce((sum, k) => sum + calcDayXP(getDay(k)), 0);
+    }
+
+    function calcStreak() {
+      let streak = 0;
+      const now = new Date();
+      for (let i = 0; i < 365; i++) {
+        const dt = new Date(now);
+        dt.setDate(now.getDate() - i);
+        const k = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+        const done = calcCoreDone(getDay(k));
+        if (done === 5) {
+          streak++;
+        } else if (i === 0) {
+          continue;
+        } else {
+          break;
+        }
+      }
+      return streak;
+    }
+
+    function getRank(level) {
+      if (level >= 20) return "傳說";
+      if (level >= 15) return "大師";
+      if (level >= 10) return "鐵紀律";
+      if (level >= 6) return "實踐者";
+      if (level >= 3) return "學徒";
+      return "初心者";
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function playBeep(times = 2) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        for (let i = 0; i < times; i++) {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
-          osc.type = type === 'danger' ? 'triangle' : 'sine';
-          osc.frequency.setValueAtTime(freq, now + idx * 0.16);
-          gain.gain.setValueAtTime(0.001, now + idx * 0.16);
-          gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.16 + 0.03);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.45);
+          osc.type = "sine";
+          osc.frequency.value = 880;
+          gain.gain.value = 0.12;
           osc.connect(gain);
           gain.connect(ctx.destination);
-          osc.start(now + idx * 0.16);
-          osc.stop(now + idx * 0.16 + 0.5);
-        });
-      } catch (e) {
-        // Ignore audio errors if blocked
-      }
-    }
-
-    // ==============================
-    // 4. Toast Notification
-    // ==============================
-    function showToast(message, style = 'ember') {
-      const container = document.getElementById('toast-container');
-      const el = document.createElement('div');
-      const colorClass =
-        style === 'success'
-          ? 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200'
-          : style === 'danger'
-          ? 'bg-red-950/95 border-red-500/60 text-red-200'
-          : 'bg-zinc-900/95 border-ember-500/50 text-ember-200';
-
-      el.className = `toast-anim px-4 py-2.5 rounded-2xl border text-xs font-bold shadow-2xl backdrop-blur-md flex items-center gap-2 ${colorClass}`;
-      el.innerHTML = message;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.remove();
-      }, 2900);
-    }
-
-    // ==============================
-    // 5. XP & All-Done Logic
-    // ==============================
-    function addXp(amount, reason = '') {
-      const prevLevel = Math.floor(state.totalXp / XP_PER_LEVEL) + 1;
-      state.totalXp = Math.max(0, state.totalXp + amount);
-      const newLevel = Math.floor(state.totalXp / XP_PER_LEVEL) + 1;
-
-      if (amount > 0 && reason) {
-        showToast(`+${amount} XP • ${reason}`, 'ember');
-      }
-      if (newLevel > prevLevel) {
-        playChime('success');
-        setTimeout(() => {
-          showToast(`🎉 升級了！現在是 Lv.${newLevel} ${getTitleByLevel(newLevel)}`, 'success');
-        }, 400);
-      }
-    }
-
-    function checkAllDoneBonus() {
-      const studyAllDone = state.today.studyBlocks.every(Boolean);
-      const allDone = studyAllDone && state.today.sleepDone && state.today.stockDone;
-      const todayStr = getTodayStr();
-
-      if (allDone && !state.today.allDoneBonusGiven) {
-        state.today.allDoneBonusGiven = true;
-        state.history[todayStr] = true;
-
-        // Calculate streak
-        const yesterday = new Date();
-        yesterday.setDate(yesterday.getDate() - 1);
-        const yStr = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`;
-
-        if (state.lastAllDoneDate === yStr) {
-          state.streak += 1;
-        } else if (state.lastAllDoneDate !== todayStr) {
-          state.streak = 1;
+          const start = ctx.currentTime + i * 0.28;
+          osc.start(start);
+          osc.stop(start + 0.18);
         }
-        state.lastAllDoneDate = todayStr;
-
-        addXp(50, '今日 3 大底線全數達成！');
-        playChime('success');
-        saveState();
-      }
+      } catch (e) {}
     }
 
-    // ==============================
-    // 6. Habit Interactions
-    // ==============================
-    function toggleStudyBlock(index) {
-      const wasDone = state.today.studyBlocks[index];
-      state.today.studyBlocks[index] = !wasDone;
-
-      if (!wasDone) {
-        addXp(25, `完成讀書區塊 ${index + 1}`);
-        // Check 4/4 bonus
-        if (state.today.studyBlocks.every(Boolean) && !state.today.studyBonusGiven) {
-          state.today.studyBonusGiven = true;
-          addXp(40, '4 個讀書區塊全滿獎勵！');
-          playChime('success');
-        }
-      } else {
-        addXp(-25);
-        if (state.today.studyBonusGiven) {
-          state.today.studyBonusGiven = false;
-          addXp(-40);
-        }
-      }
-
-      checkAllDoneBonus();
-      saveState();
-      render();
-    }
-
-    function quickCompleteStudyBlock() {
-      const nextIdx = state.today.studyBlocks.findIndex(b => !b);
-      if (nextIdx === -1) {
-        showToast('今天 4 個讀書區塊已經全部完成啦！', 'success');
-        return;
-      }
-      toggleStudyBlock(nextIdx);
-      resetStudyTimer();
-    }
-
-    function toggleSleepHabit() {
-      state.today.sleepDone = !state.today.sleepDone;
-      if (state.today.sleepDone) {
-        addXp(50, '睡滿 7.5 小時達標！');
-        playChime('success');
-      } else {
-        addXp(-50);
-      }
-      checkAllDoneBonus();
-      saveState();
-      render();
-    }
-
-    function saveSleepMemo(val) {
-      state.today.sleepMemo = val.trim();
-      saveState();
-    }
-
-    function toggleStockHabit() {
-      state.today.stockDone = !state.today.stockDone;
-      if (state.today.stockDone) {
-        // Stop timer if running
-        if (stockRunning) pauseStockTimer();
-        stockTimeUp = false;
-        addXp(50, '嚴守 20 分鐘紀律，收手達標！');
-        playChime('success');
-      } else {
-        addXp(-50);
-      }
-      checkAllDoneBonus();
-      saveState();
-      render();
-    }
-
-    // ==============================
-    // 7. Timer Logic
-    // ==============================
     function formatTime(sec) {
-      const m = String(Math.floor(sec / 60)).padStart(2, '0');
-      const s = String(sec % 60).padStart(2, '0');
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
       return `${m}:${s}`;
     }
 
-    // Study Timer (50m)
-    function toggleStudyTimer() {
-      if (studyRunning) {
-        pauseStudyTimer();
-      } else {
-        studyRunning = true;
-        studyInterval = setInterval(() => {
-          studySecondsLeft -= 1;
-          if (studySecondsLeft <= 0) {
-            pauseStudyTimer();
-            studySecondsLeft = STUDY_DURATION_SEC;
-            playChime('success');
-            showToast('⏰ 50 分鐘專注結束！自動幫你記錄一個區塊。', 'success');
-            const nextIdx = state.today.studyBlocks.findIndex(b => !b);
-            if (nextIdx !== -1) toggleStudyBlock(nextIdx);
-          }
-          renderTimers();
-        }, 1000);
-        renderTimers();
-      }
-    }
-
-    function pauseStudyTimer() {
-      studyRunning = false;
-      clearInterval(studyInterval);
-      studyInterval = null;
-      renderTimers();
-    }
-
-    function resetStudyTimer() {
-      pauseStudyTimer();
-      studySecondsLeft = STUDY_DURATION_SEC;
-      renderTimers();
-    }
-
-    // Stock Timer (20m)
-    function toggleStockTimer() {
-      if (stockRunning) {
-        pauseStockTimer();
-      } else {
-        stockTimeUp = false;
-        stockRunning = true;
-        stockInterval = setInterval(() => {
-          stockSecondsLeft -= 1;
-          if (stockSecondsLeft <= 0) {
-            pauseStockTimer();
-            stockSecondsLeft = 0;
-            stockTimeUp = true;
-            playChime('danger');
-            showToast('🚨 時間到！立刻關掉看盤軟體，守住紀律', 'danger');
-          }
-          renderTimers();
-        }, 1000);
-        renderTimers();
-      }
-    }
-
-    function pauseStockTimer() {
-      stockRunning = false;
-      clearInterval(stockInterval);
-      stockInterval = null;
-      renderTimers();
-    }
-
-    function resetStockTimer() {
-      pauseStockTimer();
-      stockSecondsLeft = STOCK_DURATION_SEC;
-      stockTimeUp = false;
-      renderTimers();
-    }
-
-    // ==============================
-    // 8. Reset Today Modal
-    // ==============================
-    function openResetModal() {
-      const m = document.getElementById('modal-reset');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-    }
-
-    function closeResetModal() {
-      const m = document.getElementById('modal-reset');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    }
-
-    function confirmResetToday() {
-      state.today = { ...defaultState.today };
-      resetStudyTimer();
-      resetStockTimer();
-      saveState();
-      render();
-      closeResetModal();
-      showToast('已重置今日任務狀態', 'ember');
-    }
-
-    // ==============================
-    // 9. Render Functions
-    // ==============================
-    function renderTimers() {
-      // Study Timer
-      document.getElementById('ui-study-timer').textContent = formatTime(studySecondsLeft);
-      const studyBtn = document.getElementById('btn-study-toggle');
-      const studyDot = document.getElementById('study-status-dot');
-      const studyCard = document.getElementById('card-study');
-
-      if (studyRunning) {
-        studyBtn.textContent = '暫停';
-        studyBtn.className = 'px-4 py-2 rounded-xl font-bold text-xs bg-zinc-700 hover:bg-zinc-600 text-white transition active:scale-95';
-        studyDot.className = 'w-2 h-2 rounded-full bg-ember-500 animate-ping';
-        studyCard.classList.add('glow-active');
-      } else {
-        studyBtn.textContent = studySecondsLeft < STUDY_DURATION_SEC ? '繼續' : '開始';
-        studyBtn.className = 'px-4 py-2 rounded-xl font-bold text-xs bg-ember-500 hover:bg-ember-400 text-obsidian transition active:scale-95';
-        studyDot.className = 'w-2 h-2 rounded-full bg-zinc-600';
-        studyCard.classList.remove('glow-active');
-      }
-
-      // Stock Timer
-      document.getElementById('ui-stock-timer').textContent = formatTime(stockSecondsLeft);
-      const stockBtn = document.getElementById('btn-stock-toggle');
-      const stockDot = document.getElementById('stock-status-dot');
-      const stockAlert = document.getElementById('alert-stock-over');
-      const stockCard = document.getElementById('card-stock');
-
-      if (stockTimeUp && !state.today.stockDone) {
-        stockAlert.classList.remove('hidden');
-        stockCard.classList.add('glow-danger', 'animate-danger-pulse');
-      } else {
-        stockAlert.classList.add('hidden');
-        stockCard.classList.remove('glow-danger', 'animate-danger-pulse');
-      }
-
-      if (stockRunning) {
-        stockBtn.textContent = '暫停';
-        stockBtn.className = 'px-4 py-2 rounded-xl font-bold text-xs bg-zinc-700 hover:bg-zinc-600 text-white transition active:scale-95';
-        stockDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
-      } else {
-        stockBtn.textContent = stockSecondsLeft < STOCK_DURATION_SEC && stockSecondsLeft > 0 ? '繼續' : '開始看盤';
-        stockBtn.className = 'px-4 py-2 rounded-xl font-bold text-xs bg-amber-500 hover:bg-amber-400 text-obsidian transition active:scale-95';
-        stockDot.className = 'w-2 h-2 rounded-full bg-zinc-600';
-      }
-    }
-
     function render() {
-      // Date
+      const today = getDay(todayKey);
+      state.days[todayKey] = today;
+
+      const totalXP = calcTotalXP();
+      const level = Math.floor(totalXP / XP_PER_LEVEL) + 1;
+      const levelXP = totalXP % XP_PER_LEVEL;
+
+      document.getElementById("levelBadge").textContent = level;
+      document.getElementById("rankPill").textContent = getRank(level);
+      document.getElementById("dateText").textContent = formatDateTW();
+      document.getElementById("streakPill").textContent = `🔥 ${calcStreak()} 天`;
+      document.getElementById("totalXpLabel").textContent = `等級經驗值（總計 ${totalXP} XP）`;
+      document.getElementById("levelXpLabel").textContent = `${levelXP} / ${XP_PER_LEVEL} XP`;
+      document.getElementById("xpFill").style.width = `${(levelXP / XP_PER_LEVEL) * 100}%`;
+
+      const coreDone = calcCoreDone(today);
+      document.getElementById("coreProgress").innerHTML = `${coreDone} <span>/ 5 核心任務</span>`;
+
+      // 7-day dots
+      const dotsWrap = document.getElementById("historyDots");
+      dotsWrap.innerHTML = "";
       const now = new Date();
-      const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
-      document.getElementById('ui-date').textContent = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日（週${weekdays[now.getDay()]}）`;
-
-      // Level & XP
-      const level = Math.floor(state.totalXp / XP_PER_LEVEL) + 1;
-      const xpInLevel = state.totalXp % XP_PER_LEVEL;
-      const xpPercent = Math.min(100, Math.round((xpInLevel / XP_PER_LEVEL) * 100));
-
-      document.getElementById('ui-level').textContent = level;
-      document.getElementById('ui-title-badge').textContent = getTitleByLevel(level);
-      document.getElementById('ui-streak').textContent = state.streak;
-      document.getElementById('ui-total-xp').textContent = `(總計 ${state.totalXp} XP)`;
-      document.getElementById('ui-xp-current').textContent = xpInLevel;
-      document.getElementById('ui-xp-next').textContent = XP_PER_LEVEL;
-      document.getElementById('ui-xp-bar').style.width = `${xpPercent}%`;
-
-      // 7-day history dots
-      const dotsEl = document.getElementById('ui-history-dots');
-      dotsEl.innerHTML = '';
       for (let i = 6; i >= 0; i--) {
-        const d = new Date();
-        d.setDate(d.getDate() - i);
-        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        const done = Boolean(state.history[key]);
-        const isToday = i === 0;
-        const dot = document.createElement('div');
-        dot.title = `${key} ${done ? '已達標' : '未完成'}`;
-        dot.className = `w-3 h-3 rounded-full transition-all ${
-          done
-            ? 'bg-ember-500 shadow-[0_0_8px_rgba(249,115,22,0.7)]'
-            : isToday
-            ? 'bg-zinc-700 ring-2 ring-zinc-500'
-            : 'bg-zinc-800'
-        }`;
-        dotsEl.appendChild(dot);
+        const dt = new Date(now);
+        dt.setDate(now.getDate() - i);
+        const k = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+        const c = calcCoreDone(getDay(k));
+        const dot = document.createElement("div");
+        dot.className = "day-dot" + (c === 5 ? " full" : c > 0 ? " partial" : "") + (i === 0 ? " today" : "");
+        dotsWrap.appendChild(dot);
       }
 
-      // Study Blocks
-      const studyBlocksEl = document.getElementById('ui-study-blocks');
-      studyBlocksEl.innerHTML = '';
-      const completedBlocks = state.today.studyBlocks.filter(Boolean).length;
-      document.getElementById('ui-study-progress').textContent = `${completedBlocks}/4`;
+      // Study blocks
+      const blocksWrap = document.getElementById("studyBlocks");
+      blocksWrap.innerHTML = "";
+      const doneBlocks = today.studyBlocks.filter(Boolean).length;
+      document.getElementById("studyCount").textContent = `${doneBlocks}/4`;
 
-      state.today.studyBlocks.forEach((isDone, idx) => {
-        const btn = document.createElement('button');
-        btn.onclick = () => toggleStudyBlock(idx);
-        btn.className = `py-2.5 rounded-xl font-bold text-xs border transition-all active:scale-95 flex flex-col items-center gap-0.5 ${
-          isDone
-            ? 'bg-ember-500/20 border-ember-500 text-ember-300 shadow-[0_0_12px_-3px_rgba(249,115,22,0.4)]'
-            : 'bg-obsidian/80 border-zinc-800 text-zinc-500 hover:border-zinc-700 hover:text-zinc-300'
-        }`;
-        btn.innerHTML = `<span>區塊 ${idx + 1}</span><span class="text-[10px]">${isDone ? '✓ 完成' : '50m'}</span>`;
-        studyBlocksEl.appendChild(btn);
+      today.studyBlocks.forEach((done, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "block-btn" + (done ? " done" : "");
+        btn.innerHTML = `<div class="b-title">區塊 ${idx + 1}</div><div class="b-time">${done ? "已完成" : "50m"}</div>`;
+        btn.addEventListener("click", () => {
+          today.studyBlocks[idx] = !today.studyBlocks[idx];
+          saveState();
+          render();
+          if (today.studyBlocks[idx]) {
+            const newCount = today.studyBlocks.filter(Boolean).length;
+            showToast(newCount === 4 ? "讀書全滿！額外 +40 XP" : `完成區塊 ${idx + 1}！+25 XP`);
+          }
+        });
+        blocksWrap.appendChild(btn);
       });
 
-      const studyDone = completedBlocks === 4;
-      document.getElementById('badge-study-done').classList.toggle('hidden', !studyDone);
-      document.getElementById('card-study').classList.toggle('glow-success', studyDone);
+      // Toggles & notes
+      document.getElementById("sleepCheck").classList.toggle("done", today.sleep);
+      document.getElementById("stockCheck").classList.toggle("done", today.stock);
+      document.getElementById("socialCheck").classList.toggle("done", today.social);
+      document.getElementById("netflixCheck").classList.toggle("done", today.netflix);
 
-      // Sleep Habit
-      const sleepBtn = document.getElementById('btn-sleep-toggle');
-      const sleepIcon = document.getElementById('icon-sleep-check');
-      document.getElementById('input-sleep-memo').value = state.today.sleepMemo || '';
-      if (state.today.sleepDone) {
-        sleepBtn.className = 'shrink-0 w-12 h-12 rounded-2xl border-2 border-emerald-500 bg-emerald-500/20 flex items-center justify-center transition-all active:scale-90';
-        sleepIcon.className = 'w-6 h-6 text-emerald-400';
-      } else {
-        sleepBtn.className = 'shrink-0 w-12 h-12 rounded-2xl border-2 border-zinc-700 bg-zinc-900/80 hover:border-ember-500/60 flex items-center justify-center transition-all active:scale-90';
-        sleepIcon.className = 'w-6 h-6 text-zinc-600';
-      }
-      document.getElementById('badge-sleep-done').classList.toggle('hidden', !state.today.sleepDone);
-      document.getElementById('card-sleep').classList.toggle('glow-success', state.today.sleepDone);
-
-      // Stock Habit
-      const stockDoneBtn = document.getElementById('btn-stock-done');
-      if (state.today.stockDone) {
-        stockDoneBtn.className = 'w-full py-3 rounded-2xl font-bold text-sm border border-emerald-500/50 bg-emerald-500/15 text-emerald-300 transition-all active:scale-[0.98] flex items-center justify-center gap-2';
-        stockDoneBtn.innerHTML = '<span>✓ 今日已守住 20 分鐘紀律</span>';
-      } else {
-        stockDoneBtn.className = 'w-full py-3 rounded-2xl font-bold text-sm border border-zinc-700 bg-zinc-900/90 hover:bg-zinc-800 text-zinc-200 transition-all active:scale-[0.98] flex items-center justify-center gap-2';
-        stockDoneBtn.innerHTML = '<span>今天收手・達標 (+50 XP)</span>';
-      }
-      document.getElementById('badge-stock-done').classList.toggle('hidden', !state.today.stockDone);
-      document.getElementById('card-stock').classList.toggle('glow-success', state.today.stockDone);
-
-      // Daily count
-      const doneCount = [studyDone, state.today.sleepDone, state.today.stockDone].filter(Boolean).length;
-      document.getElementById('ui-daily-count').textContent = doneCount;
-
-      renderTimers();
+      const sleepNote = document.getElementById("sleepNote");
+      if (document.activeElement !== sleepNote) sleepNote.value = today.sleepNote || "";
+      const socialNote = document.getElementById("socialNote");
+      if (document.activeElement !== socialNote) socialNote.value = today.socialNote || "";
+      const netflixNote = document.getElementById("netflixNote");
+      if (document.activeElement !== netflixNote) netflixNote.value = today.netflixNote || "";
     }
 
-    // Boot
+    // Check buttons
+    function bindToggle(id, field, label, xp) {
+      document.getElementById(id).addEventListener("click", () => {
+        const today = getDay(todayKey);
+        today[field] = !today[field];
+        state.days[todayKey] = today;
+        saveState();
+        render();
+        if (today[field]) showToast(`${label}達標！+${xp} XP`);
+      });
+    }
+
+    bindToggle("sleepCheck", "sleep", "睡滿 7.5 小時", 50);
+    bindToggle("stockCheck", "stock", "股票紀律", 50);
+    bindToggle("socialCheck", "social", "社群 ≤ 1 小時", 40);
+    bindToggle("netflixCheck", "netflix", "Netflix ≤ 1 小時", 40);
+
+    // Note inputs
+    function bindNote(id, field) {
+      document.getElementById(id).addEventListener("input", (e) => {
+        const today = getDay(todayKey);
+        today[field] = e.target.value;
+        state.days[todayKey] = today;
+        saveState();
+      });
+    }
+
+    bindNote("sleepNote", "sleepNote");
+    bindNote("socialNote", "socialNote");
+    bindNote("netflixNote", "netflixNote");
+
+    // Quick complete study block
+    document.getElementById("quickCompleteStudy").addEventListener("click", () => {
+      const today = getDay(todayKey);
+      const idx = today.studyBlocks.findIndex((b) => !b);
+      if (idx === -1) {
+        showToast("今天的 4 個區塊都完成囉！");
+        return;
+      }
+      today.studyBlocks[idx] = true;
+      state.days[todayKey] = today;
+      saveState();
+      render();
+      showToast(idx === 3 ? "讀書全滿！額外 +40 XP" : `完成區塊 ${idx + 1}！+25 XP`);
+    });
+
+    // Reset today
+    document.getElementById("resetTodayBtn").addEventListener("click", () => {
+      if (confirm("確定要重置今天的打卡紀錄嗎？（不會影響之前的歷史紀錄）")) {
+        state.days[todayKey] = defaultDayData();
+        saveState();
+        render();
+        showToast("已重置今日紀錄");
+      }
+    });
+
+    // Study timer
+    let studyRemaining = STUDY_DURATION;
+    let studyInterval = null;
+    const studyDisplay = document.getElementById("studyTimerDisplay");
+    const studyToggleBtn = document.getElementById("studyToggleBtn");
+    const studyDot = document.getElementById("studyDot");
+
+    function updateStudyTimerUI() {
+      studyDisplay.textContent = formatTime(studyRemaining);
+      const running = studyInterval !== null;
+      studyToggleBtn.textContent = running ? "暫停" : "開始";
+      studyToggleBtn.classList.toggle("pause", running);
+      studyDot.classList.toggle("running", running);
+    }
+
+    studyToggleBtn.addEventListener("click", () => {
+      if (studyInterval) {
+        clearInterval(studyInterval);
+        studyInterval = null;
+      } else {
+        studyInterval = setInterval(() => {
+          studyRemaining--;
+          if (studyRemaining <= 0) {
+            clearInterval(studyInterval);
+            studyInterval = null;
+            studyRemaining = STUDY_DURATION;
+            playBeep(3);
+            const today = getDay(todayKey);
+            const idx = today.studyBlocks.findIndex((b) => !b);
+            if (idx !== -1) {
+              today.studyBlocks[idx] = true;
+              state.days[todayKey] = today;
+              saveState();
+              render();
+            }
+            showToast("50 分鐘專注完成！起來休息一下");
+          }
+          updateStudyTimerUI();
+        }, 1000);
+      }
+      updateStudyTimerUI();
+    });
+
+    document.getElementById("studyResetBtn").addEventListener("click", () => {
+      clearInterval(studyInterval);
+      studyInterval = null;
+      studyRemaining = STUDY_DURATION;
+      updateStudyTimerUI();
+    });
+
+    // Stock timer
+    let stockRemaining = STOCK_DURATION;
+    let stockInterval = null;
+    const stockDisplay = document.getElementById("stockTimerDisplay");
+    const stockToggleBtn = document.getElementById("stockToggleBtn");
+    const stockDot = document.getElementById("stockDot");
+    const stockModal = document.getElementById("stockModal");
+
+    function updateStockTimerUI() {
+      stockDisplay.textContent = formatTime(stockRemaining);
+      const running = stockInterval !== null;
+      stockToggleBtn.textContent = running ? "暫停" : "開始";
+      stockToggleBtn.classList.toggle("pause", running);
+      stockDot.classList.toggle("running", running);
+    }
+
+    stockToggleBtn.addEventListener("click", () => {
+      if (stockInterval) {
+        clearInterval(stockInterval);
+        stockInterval = null;
+      } else {
+        stockInterval = setInterval(() => {
+          stockRemaining--;
+          if (stockRemaining <= 0) {
+            clearInterval(stockInterval);
+            stockInterval = null;
+            stockRemaining = STOCK_DURATION;
+            playBeep(4);
+            stockModal.classList.add("open");
+          }
+          updateStockTimerUI();
+        }, 1000);
+      }
+      updateStockTimerUI();
+    });
+
+    document.getElementById("stockResetBtn").addEventListener("click", () => {
+      clearInterval(stockInterval);
+      stockInterval = null;
+      stockRemaining = STOCK_DURATION;
+      updateStockTimerUI();
+    });
+
+    document.getElementById("closeStockModal").addEventListener("click", () => {
+      stockModal.classList.remove("open");
+      const today = getDay(todayKey);
+      if (!today.stock) {
+        today.stock = true;
+        state.days[todayKey] = today;
+        saveState();
+        render();
+        showToast("已守住股票 20 分鐘紀律！+50 XP");
+      }
+    });
+
+    // Backup Export
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const dataStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([dataStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `discipline-rpg-backup-${todayKey}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("已匯出 JSON 備份檔");
+    });
+
+    // Backup Import
+    document.getElementById("importFile").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const imported = JSON.parse(ev.target.result);
+          if (!imported || typeof imported !== "object" || !imported.days) {
+            throw new Error("格式錯誤");
+          }
+          state = imported;
+          saveState();
+          render();
+          showToast("備份已成功還原！");
+        } catch (err) {
+          alert("匯入失敗：檔案格式不正確，請確認選擇的是先前匯出的 JSON 備份檔。");
+        }
+        e.target.value = "";
+      };
+      reader.readAsText(file);
+    });
+
+    // Init
+    updateStudyTimerUI();
+    updateStockTimerUI();
     render();
   </script>
 </body>
